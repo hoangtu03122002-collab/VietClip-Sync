@@ -22,7 +22,7 @@ jobs:
           distribution: temurin
           java-version: "17"
 
-      - name: Set up latest stable Flutter
+      - name: Set up Flutter
         uses: subosito/flutter-action@v2
         with:
           channel: stable
@@ -32,6 +32,23 @@ jobs:
         run: |
           flutter --version
           dart --version
+
+      - name: Create temporary Android signing key
+        working-directory: android
+        run: |
+          keytool -genkeypair -v \
+            -keystore app/debug.keystore \
+            -storepass android \
+            -alias androiddebugkey \
+            -keypass android \
+            -keyalg RSA -keysize 2048 -validity 10000 \
+            -dname "CN=VietClip Sync, OU=Build, O=VietClip, L=Hanoi, S=HN, C=VN"
+          cat > key.properties <<'EOF'
+          storePassword=android
+          keyPassword=android
+          keyAlias=androiddebugkey
+          storeFile=app/debug.keystore
+          EOF
 
       - name: Install dependencies
         run: flutter pub get
@@ -43,6 +60,6 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: VietClip-Sync-APK
-          path: build/app/outputs/flutter-apk/app-release.apk
+          path: build/app/outputs/flutter-apk/*.apk
           if-no-files-found: error
           retention-days: 14
