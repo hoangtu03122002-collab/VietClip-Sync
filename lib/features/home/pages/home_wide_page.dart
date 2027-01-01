@@ -214,7 +214,7 @@ class _HomeWidePageState extends ConsumerState<HomeWidePage> {
         fill: true,
         open: quickOpen,
         onChanged: (open) => setState(() => quickOpen = open),
-        title: l10n.sidebarQuickAccess,
+        title: Text(l10n.sidebarQuickAccess),
         icon: const Icon(Icons.bolt),
         action: CIconButton(
           size: .sm,
